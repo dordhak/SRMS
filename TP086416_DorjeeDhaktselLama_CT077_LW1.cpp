@@ -95,7 +95,8 @@ string trim(const string &s)
 // Big-O Space: 0(1) per call
 //===========================================
 
-bool addStudent(StudentArray &arr, const Student &s){
+bool addStudent(StudentArray &arr, const Student &s)
+{
     // Error: Duplicate Stduent ID
     for (int i = 0; i < arr.size; i++)
     {
@@ -121,20 +122,25 @@ bool addStudent(StudentArray &arr, const Student &s){
 }
 
 // ====================================
-// Operation 2: Deleting Student
+// Operation 2: Deleting a record using StudentID
 // Big-O time: 0(n) - must scan + shift
 // Big-O Space: 0(1)
 // ====================================
-bool deleteStudent(StudentArray &arr, const string& studentID) {
+bool deleteStudent(StudentArray &arr, const string &studentID)
+{
     // Error: Empty Array
-    if (arr.size == 0) {
+    if (arr.size == 0)
+    {
         cout << "[Error]: Cannot Delete - No records were loaded." << "\n";
         return false;
     }
-    for (int i = 0; i < arr.size; i++){
-        if(arr.data[i].studentID == studentID){
-            //Shift everything left by one
-            for(int j = i; j < arr.size; j ++) {
+    for (int i = 0; i < arr.size; i++)
+    {
+        if (arr.data[i].studentID == studentID)
+        {
+            // Shift everything left by one
+            for (int j = i; j < arr.size; j++)
+            {
                 arr.data[j] = arr.data[j + 1];
             }
             arr.size--;
@@ -144,4 +150,32 @@ bool deleteStudent(StudentArray &arr, const string& studentID) {
     }
     cout << " [Error] Student ID not found: " << studentID << "\n";
     return false;
+}
+
+//====================================================================
+// Operation 3A: Search: Linear Search (Either by ID or Name)
+//  Big-O Time : O(n)
+//  Big-O Space: O(1)
+//====================================================================\
+
+// The code below returns the index of the first result found, if not returns -1;
+int linearSearchByID(const StudentArray &arr, const string &studentID)
+{
+    for (int i = 0; i < arr.size; i++)
+    {
+        if (arr.data[i].studentID == studentID)
+            return i;
+    }
+    return -1;
+}
+
+int linearSearchByName(const StudentArray &arr, const string &fullName)
+{
+    for (int i = 0; i < arr.size; i++)
+    {
+        if (arr.data[i].fullName == fullName)
+            ;
+        return i;
+    }
+    return -1;
 }
