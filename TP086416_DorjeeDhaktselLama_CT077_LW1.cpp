@@ -139,7 +139,7 @@ bool deleteStudent(StudentArray &arr, const string &studentID)
         if (arr.data[i].studentID == studentID)
         {
             // Shift everything left by one
-            for (int j = i; j < arr.size; j++)
+            for (int j = i; j < arr.size - 1; j++)
             {
                 arr.data[j] = arr.data[j + 1];
             }
@@ -174,8 +174,28 @@ int linearSearchByName(const StudentArray &arr, const string &fullName)
     for (int i = 0; i < arr.size; i++)
     {
         if (arr.data[i].fullName == fullName)
-            ;
         return i;
     }
     return -1;
+}
+
+// ============================================================
+//  Operation 4 – Sort by CGPA: Merge Sort  (ascending)
+//  Big-O Time : O(n log n) – always; no worst-case degradation
+//  Big-O Space: O(n)       – temporary merge buffer on each level
+// ============================================================
+
+//Merge two sorted subarrays arr[left..mid] and arr[mid+1..right]
+void merge(Studen *arr, int left, int mid, int right) {
+    int n1 = mid -  left + 1;
+    int n2 = right - mid;
+
+    //Temporary arrays(heap allocated to avoid stack overflow for larger n)
+    Student *L = new Student[n1];
+    Student *R = new Student[n2];
+
+    for (int i = 0; i < n1; i++) L[i] = arr[left + i];
+    for (int j = 0; j < n2; j++) R[j] = arr[mid + 1 + j];
+
+
 }
