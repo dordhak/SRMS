@@ -1,1 +1,13 @@
+# Build artifacts
+*.o
+*.out
+*.exe
+*.dSYM/
+srms
+srms_test
+TP086416_DorjeeDhaktselLama_CT077_LW1
+!TP086416_DorjeeDhaktselLama_CT077_LW1.cpp
+
+# OS junk
 .DS_Store
+Thumbs.db
