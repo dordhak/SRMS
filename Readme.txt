@@ -1,92 +1,108 @@
 # Student Record Management System (SRMS)
 
-A C++ console application that manages student records using a **dynamic array**, with **Merge Sort**, **Bubble Sort**, **Linear Search**, and **Binary Search** implemented from scratch — built for CT077-3-2-DSTR (Data Structures & Algorithms), Asia Pacific University.
+> A C++ console application for managing student records with a dynamic array, custom sorting, and custom searching.
 
-Benchmarked against datasets from 500 to 30,000 records to empirically confirm Big-O time complexity, not just claim it.
+Built for CT077-3-2-DSTR (Data Structures & Algorithms), Asia Pacific University.
 
-## Features
+---
 
-- **Add / Delete** student records, with duplicate-ID and CGPA range (0.0–4.0) validation
-- **Linear Search** by Student ID or Full Name
-- **Binary Search** by Student ID (requires sorting first)
-- **Merge Sort** by CGPA (ascending) — guaranteed O(n log n), no worst-case degradation
-- **CSV loader** with malformed-row detection (skips bad rows instead of crashing)
-- **Built-in benchmark suite** — times every operation (1000-run average where relevant) and prints a formatted results table
-- **Edge-case test suite** — empty structure, boundary CGPA values, duplicate deletes, not-found searches
-- Interactive menu-driven interface
+## What It Does
 
-## Getting Started
+- Add and delete student records with duplicate-ID and CGPA validation
+- Search by Student ID or Full Name using Linear Search
+- Search by Student ID using Binary Search after sorting
+- Sort by CGPA using Merge Sort in ascending order
+- Load CSV files with malformed-row detection
+- Run benchmark and edge-case test scenarios from the menu
+
+---
+
+## Quick Start
 
 ### Requirements
-- A C++17-compatible compiler (`g++`, `clang++`, or MSVC)
+
+- A C++17-compatible compiler such as `g++`, `clang++`, or MSVC
 
 ### Build
+
 ```bash
 g++ -std=c++17 -O2 -o srms TP086416_DorjeeDhaktselLama_CT077_LW1.cpp
 ```
 
 ### Run
+
 ```bash
 ./srms
 ```
 
-Then load a dataset from the menu (option `1`) using one of the included CSV files, e.g. `students_500.csv`.
+Then choose menu option `1` and load one of the included CSV files, such as `students_500.csv`.
 
-## Project Structure
+---
+
+## Project Files
 
 ```
-├── TP086416_DorjeeDhaktselLama_CT077_LW1.cpp   # main implementation
-├── students_500.csv                             # 500 records  (benchmark tier 1)
-├── students_2000.csv                            # 2,000 records (tier 2)
-├── students_8000.csv                            # 8,000 records (tier 3)
-├── students_30000.csv                           # 30,000 records (tier 4)
-├── programmes.csv                               # 25 programme reference records
-├── DATASET_README.txt                           # dataset design notes & Big-O test methodology
-└── .vscode/                                      # editor build tasks
+TP086416_DorjeeDhaktselLama_CT077_LW1.cpp   main implementation
+students_500.csv                            500 records (benchmark tier 1)
+students_2000.csv                           2,000 records (tier 2)
+students_8000.csv                           8,000 records (tier 3)
+students_30000.csv                          30,000 records (tier 4)
+programmes.csv                              programme reference records
+DATASET_README.txt                          dataset design notes and Big-O methodology
+.vscode/                                    editor build tasks
 ```
 
-## Performance Results
+---
 
-Measured on this machine, `-O2` optimization. Values below are the **median of 3 benchmark runs** per file (individual runs vary a bit due to system scheduling noise, so a single run isn't a reliable number to report). Add, Linear Search, and Binary Search on this dataset all measured under 1 μs on average — too fast for microsecond resolution to distinguish reliably at these sizes.
+## Performance Snapshot
 
-| Operation        | n=500  | n=2,000 | n=8,000 | n=30,000 | Big-O     |
-|-------------------|-------:|--------:|--------:|---------:|-----------|
-| Load (CSV → array)| 612 μs | 3,070 μs| 7,455 μs| 29,748 μs| O(n)      |
-| Add / Insert       | <1 μs | <1 μs   | <1 μs   | <1 μs    | O(1) amortised |
-| Delete             | 1 μs  | 5 μs    | 23 μs   | 129 μs   | O(n)      |
-| Linear Search       | <1 μs | <1 μs   | <1 μs   | <1 μs    | O(n)      |
-| Merge Sort (CGPA)  | 552 μs | 2,446 μs| 11,393 μs| 48,048 μs| O(n log n) |
-| Binary Search       | <1 μs | <1 μs   | <1 μs   | <1 μs    | O(log n)  |
-| Display All         | 2 μs  | 20 μs   | 117 μs  | 423 μs   | O(n)      |
+Measured on this machine with `-O2`. The table below shows the median of 3 benchmark runs per file.
 
-**Confirming Merge Sort is O(n log n), not O(n²):** going from 8,000 → 30,000 records (3.75x the data) increased sort time by ~4.2x. An O(n²) algorithm would have shown roughly a 14x increase over the same jump — the measured ratio lines up with n log n growth, not n².
+| Operation | n=500 | n=2,000 | n=8,000 | n=30,000 | Big-O |
+|---|---:|---:|---:|---:|---|
+| Load (CSV -> array) | 612 us | 3,070 us | 7,455 us | 29,748 us | O(n) |
+| Add / Insert | <1 us | <1 us | <1 us | <1 us | O(1) amortised |
+| Delete | 1 us | 5 us | 23 us | 129 us | O(n) |
+| Linear Search | <1 us | <1 us | <1 us | <1 us | O(n) |
+| Merge Sort (CGPA) | 552 us | 2,446 us | 11,393 us | 48,048 us | O(n log n) |
+| Binary Search | <1 us | <1 us | <1 us | <1 us | O(log n) |
+| Display All | 2 us | 20 us | 117 us | 423 us | O(n) |
 
-### A bug I found and fixed while benchmarking
+Merge Sort scales as expected: going from 8,000 to 30,000 records increased sort time by about 4.2x, which matches n log n growth far better than n^2.
 
-The original `addStudent()` checked for duplicate IDs by looping over the *entire* array on every single insert. That's invisible for one insert, but `loadCSV()` calls `addStudent()` once per row — so loading n records was secretly **O(n²)**, not O(n) like the code comment claimed. At n=30,000 this meant real work: a **1.94 second** load.
+### Benchmark Fix
 
-Fix: added a `std::unordered_set<string>` alongside the array that mirrors the current IDs, so duplicate checks are O(1) average instead of O(n). After the fix, the same 30,000-record load takes **~30 ms** — about **65x faster** — and now actually scales linearly with n, matching the documented complexity.
+While benchmarking, I found that `addStudent()` originally checked for duplicate IDs by scanning the full array on every insert. That made repeated loads behave like O(n^2) instead of O(n).
 
-This is a good example of why you benchmark instead of just trusting the Big-O comment next to a function: the comment was correct about `addStudent()` in isolation, but wrong about what happens when you call it n times in a loop.
+The fix was to maintain a `std::unordered_set<string>` alongside the array so duplicate checks are O(1) on average. After the change, loading 30,000 records dropped from about 1.94 seconds to about 30 ms.
+
+---
 
 ## Edge Cases Covered
 
-- Search / delete on an empty structure
-- CGPA boundary values (exactly 0.00 and exactly 4.00 — valid; 4.01 — rejected)
-- Duplicate Student ID insertion (rejected)
-- Deleting the same record twice (second delete correctly fails)
-- Searching for an ID that never existed
-- Insert → delete → display (structure correctly ends up empty)
+- Search and delete on an empty structure
+- CGPA boundary values: 0.00 and 4.00 accepted, 4.01 rejected
+- Duplicate Student ID insertion rejected
+- Deleting the same record twice
+- Searching for an ID that does not exist
+- Insert, delete, then display to confirm the structure becomes empty
 
-Run these yourself via menu option `0`.
+Run these through menu option `0`.
+
+---
 
 ## Design Notes
 
-- **Dynamic array over linked list:** chosen for O(1) indexed access and cache-friendly iteration, at the cost of O(n) worst-case insert/delete due to shifting. The array doubles capacity when full, so growth is amortised O(1).
-- **Merge Sort over Quick Sort:** Merge Sort guarantees O(n log n) even in the worst case (already-sorted or reverse-sorted input), whereas Quick Sort can degrade to O(n²) on adversarial input. For a system handling real student data of unknown order, the predictability was worth the O(n) extra space for the merge buffer.
-- **Bubble Sort as a Binary Search prerequisite:** intentionally simple since it's only sorting by ID to enable Binary Search demonstration, not the primary sort path (CGPA sorting uses Merge Sort).
+- Dynamic array: chosen for O(1) indexed access and cache-friendly iteration, with amortised O(1) growth
+- Merge Sort: chosen because it guarantees O(n log n) even in the worst case
+- Bubble Sort: used only as a simple prerequisite for demonstrating Binary Search by ID
+
+---
 
 ## Author
 
-**Dorjee Dhaktsel Lama** (TP086416) — Member 1: Dynamic Array, Merge Sort, Linear + Binary Search
+**Dorjee Dhaktsel Lama** (TP086416)
+
+Member 1: Dynamic Array, Merge Sort, Linear Search, Binary Search
+
 CT077-3-2-DSTR, Asia Pacific University
